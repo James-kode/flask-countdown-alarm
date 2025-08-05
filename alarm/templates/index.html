@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Countdown Timer</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        h1 { color: #333; }
+        input { padding: 8px; font-size: 16px; }
+        button { padding: 8px 16px; font-size: 16px; cursor: pointer; }
+        #timer { font-size: 40px; margin-top: 20px; color: red; }
+        #message { font-size: 24px; margin-top: 20px; }
+        .fade-out {
+            opacity: 1;
+            transition: opacity 1s ease-out;
+        }
+        .hidden {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>==== Welcome to Countdown Timer ====<br></h1>
+    <form method="POST">
+        <label>Enter amount of seconds:</label><br><br>
+        <input type="number" name="seconds" required>
+        <button type="submit">Start Countdown</button>
+    </form>
+
+    {% if countdown_time %}
+    <h2>Countdown starts now...</h2>
+    <div id="timer">{{countdown_time}}</div>
+    <div id="message"></div>
+    <audio id="alarmSound" src="{{ url_for('static', filename='alarm.mp3') }}"></audio>
+    <script>
+        let timeLeft = {{countdown_time}};
+        let message = document.getElementById('message');
+        let timerDiv = document.getElementById('timer');
+        let alarm = document.getElementById('alarmSound');
+
+        let timer = setInterval(() => {
+            if (timeLeft > 0) {
+                timerDiv.textContent = timeLeft;
+                timeLeft--;
+            } else {
+                clearInterval(timer);
+                timerDiv.textContent = "0";
+                message.textContent = "Countdown ended...";
+                let deleteIndex = message.textContent.length;
+                let deleteTyping = setInterval(() => {
+                    if (deleteIndex > 0) {
+                        message.textContent = message.textContent.slice(0, deleteIndex -1);
+                        deleteIndex--;
+                    } else {
+                        clearInterval(deleteTyping);
+                        
+                        let text = "WOI UDAH {{countdown_time}} DETIK!!!";
+                        let index = 0;
+                        let typing = setInterval(() => {
+                            if (index < text.length) {
+                                message.textContent += text[index];
+                                index++;
+                            } else {
+                                clearInterval(typing);
+                                alarm.play();
+                            }
+                        }, 100);
+                    }
+                }, 100);
+
+                     
+            }
+        }, 1000);
+    </script>
+    {% endif %}
+</body>
+</html>
